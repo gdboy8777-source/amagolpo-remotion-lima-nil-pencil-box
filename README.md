@@ -4,6 +4,14 @@ Repository: https://github.com/gdboy8777-source/amagolpo-remotion-lima-nil-penci
 
 **Honest status:** this is a *production in progress*, not a finished film. The Remotion/FIXED-STYLE pipeline, narration analysis, beat map, SRT, validation and the four Actions workflows are in place; **only the Prologue (0:00–0:55 of 15:27) is animated.** See `docs/quality-control.md`.
 
+## Verified outputs (GitHub Actions)
+* validate: green on every pushed commit
+* PREVIEW render (Prologue only, 960×540): https://github.com/gdboy8777-source/amagolpo-remotion-lima-nil-pencil-box/actions/runs/49811735801
+* Thumbnails ×3 + comparison sheet: https://github.com/gdboy8777-source/amagolpo-remotion-lima-nil-pencil-box/actions/runs/49812971605 · committed copies in `deliverables/thumbnails/`
+* Subtitles: `subtitles/amagolpo-lima.bn.srt` (also `deliverables/`)
+* Release (preview assets): see Releases → `preview-prologue-v0.1` (pre-release, labelled PREVIEW)
+* **No final 1920×1080 film exists.** `render-final` is gated by `scripts/coverage-check.ts` and fails until all chapters cover the narration.
+
 ## Layout
 * `src/engine/` – primary FIXED STYLE engine (+ small documented extensions) · `src/film/` – film stories, chapters, Remotion root
 * `docs/` – script, beat map CSV, storyboard, ARCHIVE_AUDIT, STYLE_LOCK, CONTINUITY_BIBLE, quality-control · `subtitles/` – `.srt`
