@@ -76,7 +76,7 @@ export const ThumbB: React.FC = () => {
       <Place a={A.lima} ax={A.lima.x} ay={A.lima.y} tx={360} ty={690} k={1.12} f={100} />
       <Place a={A.mother} ax={A.mother.x} ay={A.mother.y} tx={940} ty={695} k={1.15} f={100} />
       <rect x={0} y={0} width={TW} height={TH} fill="none" stroke={INK} strokeWidth={14} />
-      <Title lines={["কাউরে কইস না"]} x={640} y={118} size={92} fill={GOLD} anchor="middle" />
+      <Title lines={["কাউরে কইস না"]} x={470} y={118} size={92} fill={GOLD} anchor="middle" />
     </svg>
   );
 };
@@ -91,7 +91,7 @@ export const ThumbC: React.FC = () => (
     <rect width={TW} height={TH} fill="url(#tc-bg)" />
     <Rain n={60} o={0.25} />
     <ellipse cx={420} cy={430} rx={420} ry={300} fill="url(#tc-glow)" />
-    <g transform="translate(420 440) rotate(-9)" stroke={INK} strokeWidth={10} strokeLinejoin="round">
+    <g transform="translate(400 500) rotate(-9)" stroke={INK} strokeWidth={10} strokeLinejoin="round">
       <rect x={-300} y={-110} width={600} height={240} rx={26} fill="#2f6fbd" />
       <rect x={-300} y={-110} width={600} height={78} rx={26} fill="#4f8fe0" />
       <path d="M -285,-60 H 285" stroke="#1d4c8a" strokeWidth={6} fill="none" />
@@ -109,7 +109,7 @@ export const ThumbC: React.FC = () => (
       <text x={-40} y={92} fontFamily={FONT} fontWeight={700} fontSize={64} fill={CREAM} stroke="none">লিমা · ৭</text>
     </g>
     <text x={1080} y={640} fontFamily={FONT} fontWeight={700} fontSize={330} fill={GOLD} stroke={INK} strokeWidth={14} paintOrder="stroke" textAnchor="middle" transform="rotate(8 1080 600)">?</text>
-    <Title lines={["বক্সের ভেতরে", "কী ছিল?"]} x={600} y={150} size={96} fill={CREAM} />
+    <Title lines={["বক্সের ভেতরে", "কী ছিল?"]} x={640} y={135} size={90} fill={CREAM} />
     <rect x={0} y={0} width={TW} height={TH} fill="none" stroke={INK} strokeWidth={14} />
   </svg>
 );
