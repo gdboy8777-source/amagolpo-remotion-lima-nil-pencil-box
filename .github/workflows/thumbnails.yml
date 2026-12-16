@@ -18,10 +18,13 @@ jobs:
           mkdir -p out/thumbs
           for id in Thumb-A-Close Thumb-B-Door Thumb-C-Box; do npx remotion still src/film/entry.ts $id out/thumbs/$id.png --timeout=120000; done
       - run: npx tsx scripts/thumb-sheet.ts out/thumbs
-      - run: python3 -c "
+      - name: Verify 1280x720
+        run: |
+          python3 - <<'PY'
           import struct,glob
           for f in sorted(glob.glob('out/thumbs/Thumb-*.png')):
-              d=open(f,'rb').read(32); w,h=struct.unpack('>II',d[16:24]); print(f,w,h); assert (w,h)==(1280,720)"
+              d=open(f,'rb').read(32); w,h=struct.unpack('>II',d[16:24]); print(f,w,h); assert (w,h)==(1280,720)
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: THUMBNAILS-${{ github.run_id }}

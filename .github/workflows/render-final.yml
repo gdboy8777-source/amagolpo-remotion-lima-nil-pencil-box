@@ -65,4 +65,7 @@ jobs:
       - run: bash scripts/qc-media.sh out/AmaGolpo-Lima-FINAL-1920x1080.mp4 1920 1080 30 927.3
       - run: cp subtitles/amagolpo-lima.bn.srt out/ && cp docs/quality-control.md out/QC-REPORT.md
       - uses: actions/upload-artifact@v4
-        with: { name: FINAL-AmaGolpo-Lima-${{ github.run_id }}, path: out/, retention-days: 30 }
+        with:
+          name: FINAL-AmaGolpo-Lima-${{ github.run_id }}
+          path: out/
+          retention-days: 30
