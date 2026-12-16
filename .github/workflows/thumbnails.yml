@@ -1,0 +1,29 @@
+name: thumbnails
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  thumbs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update -y && sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0t64 libatk-bridge2.0-0t64 libasound2t64 libxrandr2 libxkbcommon-x11-0 libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libcups2t64 libpango-1.0-0 libcairo2 fonts-dejavu-core
+      - name: Render thumbnails (official Remotion still renderer, 1280x720 PNG)
+        run: |
+          mkdir -p out/thumbs
+          for id in Thumb-A-Close Thumb-B-Door Thumb-C-Box; do npx remotion still src/film/entry.ts $id out/thumbs/$id.png --timeout=120000; done
+      - run: npx tsx scripts/thumb-sheet.ts out/thumbs
+      - run: python3 -c "
+          import struct,glob
+          for f in sorted(glob.glob('out/thumbs/Thumb-*.png')):
+              d=open(f,'rb').read(32); w,h=struct.unpack('>II',d[16:24]); print(f,w,h); assert (w,h)==(1280,720)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: THUMBNAILS-${{ github.run_id }}
+          path: out/thumbs/
+          retention-days: 30
