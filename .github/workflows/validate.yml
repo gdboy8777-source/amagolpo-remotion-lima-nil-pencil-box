@@ -1,0 +1,30 @@
+name: validate
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Type-check
+        run: npx tsc --noEmit
+      - name: Project / timing / subtitle / secret validation
+        run: npx tsx scripts/validate.ts
+      - name: Chapter timeline vs audio cues
+        run: npx tsx scripts/film-check.ts
+      - name: Coverage report (partial allowed here)
+        run: ALLOW_PARTIAL=1 npx tsx scripts/coverage-check.ts
+      - name: Vite studio build
+        run: npm run build
+      - name: Remotion deps for headless Chrome
+        run: sudo apt-get update -y && sudo apt-get install -y libnss3 libdbus-1-3 libatk1.0-0t64 libatk-bridge2.0-0t64 libasound2t64 libxrandr2 libxkbcommon-x11-0 libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libcups2t64 libpango-1.0-0 libcairo2
+      - name: Remotion can load the compositions
+        run: npx remotion compositions src/film/entry.ts

@@ -1,0 +1,43 @@
+name: render-preview
+# PREVIEW ONLY – reduced scale; never the final film.
+on:
+  workflow_dispatch:
+    inputs:
+      composition: { description: "Composition id", default: "Prologue" }
+      scale: { description: "Render scale (0.5 = 960x540)", default: "0.5" }
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      NARRATION_FILE_ID: ${{ secrets.NARRATION_FILE_ID }}
+      MUSIC_FILE_ID: ${{ secrets.MUSIC_FILE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: actions/cache@v4
+        with: { path: node_modules/.remotion, key: remotion-chrome-${{ hashFiles('package-lock.json') }} }
+      - run: sudo apt-get update -y && sudo apt-get install -y ffmpeg libnss3 libdbus-1-3 libatk1.0-0t64 libatk-bridge2.0-0t64 libasound2t64 libxrandr2 libxkbcommon-x11-0 libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libcups2t64 libpango-1.0-0 libcairo2 fonts-noto-core
+      - run: bash scripts/fetch-inputs.sh
+      - name: Render PREVIEW (official Remotion renderer)
+        run: |
+          mkdir -p out
+          npx remotion render src/film/entry.ts "${{ inputs.composition }}" "out/PREVIEW-${{ inputs.composition }}.mp4" \
+            --codec=h264 --crf=22 --scale=${{ inputs.scale }} --concurrency=4 --image-format=jpeg --jpeg-quality=90 \
+            --timeout=120000 2>&1 | tee out/render.log
+      - name: Stills for visual inspection (Bengali glyph check)
+        run: |
+          for f in 60 560 1000 1500; do npx remotion still src/film/entry.ts "${{ inputs.composition }}" out/still-$f.png --frame=$f --timeout=120000 || true; done
+      - name: Metadata QC
+        run: |
+          s=$(python3 -c "print(1)"); W=$(python3 -c "print(int(1920*${{ inputs.scale }}))"); H=$(python3 -c "print(int(1080*${{ inputs.scale }}))")
+          bash scripts/qc-media.sh "out/PREVIEW-${{ inputs.composition }}.mp4" $W $H 30 | tee out/qc.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PREVIEW-${{ inputs.composition }}-${{ github.run_id }}
+          path: out/
+          retention-days: 14

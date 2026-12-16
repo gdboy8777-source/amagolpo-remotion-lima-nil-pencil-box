@@ -1,0 +1,65 @@
+name: render-final
+# FINAL film: refuses to run unless the chapters cover 100% of the narration. Chunked per chapter, then merged in order.
+on:
+  workflow_dispatch:
+    inputs:
+      approved_preview_run: { description: "Run id of the approved preview (documentation only)", required: true }
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      chapters: ${{ steps.p.outputs.chapters }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Coverage gate (fails while the film is incomplete)
+        run: npx tsx scripts/coverage-check.ts
+      - id: p
+        run: echo "chapters=$(npx tsx -e 'import {CHAPTERS} from "./src/film/chapters"; console.log(JSON.stringify(Object.values(CHAPTERS).sort((a,b)=>a.from-b.from).map(c=>c.id)))')" >> "$GITHUB_OUTPUT"
+  render:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: { chapter: "${{ fromJson(needs.plan.outputs.chapters) }}" }
+    env:
+      NARRATION_FILE_ID: ${{ secrets.NARRATION_FILE_ID }}
+      MUSIC_FILE_ID: ${{ secrets.MUSIC_FILE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update -y && sudo apt-get install -y ffmpeg libnss3 libdbus-1-3 libatk1.0-0t64 libatk-bridge2.0-0t64 libasound2t64 libxrandr2 libxkbcommon-x11-0 libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libcups2t64 libpango-1.0-0 libcairo2
+      - run: bash scripts/fetch-inputs.sh
+      - run: |
+          mkdir -p out
+          npx remotion render src/film/entry.ts "${{ matrix.chapter }}" "out/${{ matrix.chapter }}.mp4" --codec=h264 --crf=16 --pixel-format=yuv420p --image-format=png --audio-codec=aac --audio-bitrate=320k --concurrency=4 --timeout=180000
+      - run: bash scripts/qc-media.sh "out/${{ matrix.chapter }}.mp4" 1920 1080 30
+      - uses: actions/upload-artifact@v4
+        with: { name: chapter-${{ matrix.chapter }}, path: out/${{ matrix.chapter }}.mp4, retention-days: 14 }
+  assemble:
+    needs: [plan, render]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: sudo apt-get update -y && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with: { pattern: chapter-*, path: parts, merge-multiple: true }
+      - name: Concatenate chapters in order (stream copy – no re-encode, exact frame numbering)
+        run: |
+          mkdir -p out
+          for c in $(echo '${{ needs.plan.outputs.chapters }}' | python3 -c "import json,sys;print(' '.join(json.load(sys.stdin)))"); do echo "file 'parts/$c.mp4'" >> list.txt; done
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy out/AmaGolpo-Lima-FINAL-1920x1080.mp4
+      - run: bash scripts/qc-media.sh out/AmaGolpo-Lima-FINAL-1920x1080.mp4 1920 1080 30 927.3
+      - run: cp subtitles/amagolpo-lima.bn.srt out/ && cp docs/quality-control.md out/QC-REPORT.md
+      - uses: actions/upload-artifact@v4
+        with: { name: FINAL-AmaGolpo-Lima-${{ github.run_id }}, path: out/, retention-days: 30 }

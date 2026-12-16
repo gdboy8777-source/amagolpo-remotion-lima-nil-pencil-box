@@ -20,6 +20,8 @@ export type EpisodeProps = {
   boil: boolean;
   grain: boolean;
   debug: boolean;
+  /** burned-in narration captions (Studio only). The film keeps this false: subtitles ship as a separate .srt */
+  captions?: boolean;
 };
 
 function handheldAt(tl: Timeline, f: number, i: number) {
@@ -92,7 +94,7 @@ const BubbleSvg: React.FC<{ b: PlacedBubble; tl: Timeline; f: number }> = ({ b, 
 };
 
 /** one rendered frame – a pure function of (timeline, frame), so renderer, QA and still-frame inspection all agree */
-export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, handheld, bubbles, boil, grain, debug }) => {
+export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, handheld, bubbles, boil, grain, debug, captions }) => {
   const scene = tl.scene;
   const fd: FrameData = frameOf(tl, f);
   const cam = cameraAt(tl, f);
@@ -234,7 +236,7 @@ export const EpisodeFrame: React.FC<EpisodeProps & { f: number }> = ({ tl, f, ha
           </svg>
         )}
 
-        {fd.narr && (
+        {fd.narr && captions !== false && (
           <div
             style={{
               position: "absolute",

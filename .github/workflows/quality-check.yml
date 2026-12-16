@@ -1,0 +1,24 @@
+name: quality-check
+on:
+  workflow_dispatch:
+    inputs:
+      run_id: { description: "Render run id to inspect", required: true }
+      artifact: { description: "Artifact name", required: true }
+      width: { default: "1920" }
+      height: { default: "1080" }
+permissions:
+  contents: read
+  actions: read
+jobs:
+  qc:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -y && sudo apt-get install -y ffmpeg
+      - uses: actions/download-artifact@v4
+        with: { name: "${{ inputs.artifact }}", path: dl, run-id: "${{ inputs.run_id }}", github-token: "${{ secrets.GITHUB_TOKEN }}" }
+      - run: |
+          ls -la dl
+          for f in dl/*.mp4; do bash scripts/qc-media.sh "$f" ${{ inputs.width }} ${{ inputs.height }} 30; done
+          [ -f dl/amagolpo-lima.bn.srt ] && echo "srt present" || echo "no srt in this artifact"
+          echo "Reminder: automated metadata QC does not replace the human frame-by-frame review in docs/quality-control.md"

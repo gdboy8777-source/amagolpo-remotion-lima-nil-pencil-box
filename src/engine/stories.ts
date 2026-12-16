@@ -1,5 +1,6 @@
 import type { Action, Emotion, GestureName, Story } from "./types";
 import { LAB_STORIES } from "./testStories";
+import { FILM_STORIES } from "../film/stories";
 
 // ───────────────────────────────────────────────────────────────────────────
 //  STORIES = pure data. A story talks about ROLES (not fixed characters):
@@ -209,4 +210,4 @@ const rainyHome: Story = {
 
 export const STORIES: Story[] = [teaStall, courtyard, ghat, bazaar, flat, rainyHome];
 export { LAB_STORIES };
-export const STORY_BY_KEY: Record<string, Story> = Object.fromEntries([...STORIES, ...LAB_STORIES].map((s) => [s.key, s]));
+export const STORY_BY_KEY: Record<string, Story> = Object.fromEntries([...STORIES, ...LAB_STORIES, ...FILM_STORIES].map((s) => [s.key, s]));

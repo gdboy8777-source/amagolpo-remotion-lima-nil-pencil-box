@@ -196,6 +196,7 @@ export const rainyHome: SceneDef = {
     { id: "cot-edge", kind: "sit", x: 410, y: 856, seatH: 102, face: 1, why: "খাটের কিনারায় বসে, দরজার দিকে চেয়ে অপেক্ষা করছে", roles: ["elder", "family", "mother"] },
     { id: "mid", kind: "stand", x: 900, y: 950, face: -1, why: "ঘরের মাঝখানে, ভাত বাড়ার জায়গায়", roles: ["*"] },
     { id: "by-door", kind: "stand", x: 1420, y: 940, face: -1, why: "দরজার কাছে, কেউ এলে সবার আগে দেখা যায়", roles: ["*"] },
+    { id: "door-front", kind: "stand", x: 1545, y: 950, face: -1, why: "দরজার ঠিক সামনে — বের হওয়ার পথ আটকে দাঁড়ানোর জায়গা (film production extension)", roles: ["*"] },
   ],
   blocked: [
     { x: 70, y: 620, w: 460, h: 260 },

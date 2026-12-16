@@ -28,6 +28,7 @@ const NAMES = {
 
 type Gen = (r: R) => Partial<CharSpec>;
 interface Arch {
+  name?: string; // fixed character name (film production extension)
   label: string;
   tags: string[];
   age: CharSpec["age"];
@@ -59,6 +60,23 @@ const labour: Gen = (r) => {
 };
 
 const ARCHS: Record<string, Arch> = {
+  // ── AmaGolpo film production: story-specific characters (same generator/art as every other archetype) ──
+  lima: {
+    name: "লিমা",
+    label: "লিমা (ক্লাস সেভেন)",
+    tags: ["kid", "teen", "family", "female"],
+    age: "teen",
+    gender: "f",
+    gen: () => ({ skin: SKIN[3], build: "slim", scale: 0.88, hair: "braid", hairColor: HAIR[1], ribbon: "#2f6fbd", outfit: "uniform-girl", top: "#ffffff", bottom: "#2b5ea8", accent: "#2f6fbd", footwear: "sandal", backpack: true }),
+  },
+  limaMa: {
+    name: "মা",
+    label: "লিমার মা",
+    tags: ["family", "mother", "female"],
+    age: "adult",
+    gender: "f",
+    gen: () => ({ skin: SKIN[4], build: "slim", scale: 0.96, hair: "bun", hairColor: HAIR[0], outfit: "saree", top: "#8a6f4e", bottom: "#6f7f6a", accent: "#c9a24b", footwear: "sandal" }),
+  },
   rickshaw: { label: "রিকশাওয়ালা", tags: ["customer", "worker", "male", "passerby", "passenger"], age: "adult", gender: "m", gen: labour },
   farmer: { label: "কৃষক", tags: ["customer", "worker", "male", "passerby", "passenger"], age: "adult", gender: "m", gen: labour },
   boatman: { label: "মাঝি", tags: ["boatman", "male", "worker"], age: "adult", gender: "m", gen: labour },
@@ -375,8 +393,8 @@ export function makeCharacter(archId: string, seed: number, id: string, used: Se
   const top = g.top ?? r.pick(SHIRT);
   const pool =
     a.age === "child" ? (a.gender === "m" ? NAMES.cm : NAMES.cf) : a.age === "elder" ? (a.gender === "m" ? NAMES.em : NAMES.ef) : a.gender === "m" ? NAMES.m : NAMES.f;
-  let name = r.pick(pool);
-  for (let i = 0; i < 12 && used.has(name); i++) name = r.pick(pool);
+  let name = a.name ?? r.pick(pool);
+  for (let i = 0; i < 12 && !a.name && used.has(name); i++) name = r.pick(pool);
   used.add(name);
   return {
     id,
