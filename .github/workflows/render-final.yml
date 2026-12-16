@@ -42,7 +42,10 @@ jobs:
           npx remotion render src/film/entry.ts "${{ matrix.chapter }}" "out/${{ matrix.chapter }}.mp4" --codec=h264 --crf=16 --pixel-format=yuv420p --image-format=png --audio-codec=aac --audio-bitrate=320k --concurrency=4 --timeout=180000
       - run: bash scripts/qc-media.sh "out/${{ matrix.chapter }}.mp4" 1920 1080 30
       - uses: actions/upload-artifact@v4
-        with: { name: chapter-${{ matrix.chapter }}, path: out/${{ matrix.chapter }}.mp4, retention-days: 14 }
+        with:
+          name: chapter-${{ matrix.chapter }}
+          path: out/${{ matrix.chapter }}.mp4
+          retention-days: 14
   assemble:
     needs: [plan, render]
     runs-on: ubuntu-24.04

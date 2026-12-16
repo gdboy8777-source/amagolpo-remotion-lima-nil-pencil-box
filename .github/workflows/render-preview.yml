@@ -20,7 +20,9 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - uses: actions/cache@v4
-        with: { path: node_modules/.remotion, key: remotion-chrome-${{ hashFiles('package-lock.json') }} }
+        with:
+          path: node_modules/.remotion
+          key: remotion-chrome-${{ hashFiles('package-lock.json') }}
       - run: sudo apt-get update -y && sudo apt-get install -y ffmpeg libnss3 libdbus-1-3 libatk1.0-0t64 libatk-bridge2.0-0t64 libasound2t64 libxrandr2 libxkbcommon-x11-0 libxfixes3 libxcomposite1 libxdamage1 libgbm-dev libcups2t64 libpango-1.0-0 libcairo2 fonts-noto-core
       - run: bash scripts/fetch-inputs.sh
       - name: Render PREVIEW (official Remotion renderer)
